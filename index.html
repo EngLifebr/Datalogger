@@ -955,7 +955,6 @@
         const parseRaw = v => parseFloat(String(v).replace(',', '.'));
         const isSensorFault = v => { const n = parseRaw(v); return Number.isFinite(n) && (n <= -55 || n >= 125); };
         const val = v => { const n = parseRaw(v); return Number.isFinite(n) && n > -55 && n < 125 ? n : NaN; };
-        const faultNotified = new Set();
 
         function dl(content, name, type) {
             const u = URL.createObjectURL(new Blob([content], { type }));
@@ -2117,20 +2116,15 @@
         function mostrar() {
             banner();
             if (!lastSensors || sourceMode === 'file') return;
-            S.forEach(([id, n, , f]) => {
+            S.forEach(([id, , , f]) => {
                 const rawV = lastSensors[f], el = $('v-' + id), trEl = $('tr-' + id), l = T[id];
                 $('r-' + id).textContent = l ? l.min + '–' + l.max + ' °C' : '';
                 if (isSensorFault(rawV)) {
                     el.textContent = 'Erro de leitura';
                     el.classList.add('sensor-alert', 'sensor-fault');
                     trEl.innerHTML = '<span class="text-danger fw-semibold"><i class="fas fa-tools me-1"></i>Trocar sensor</span>';
-                    if (!faultNotified.has(id)) {
-                        faultNotified.add(id);
-                        notify(`${n}: erro de leitura detectado (sensor danificado ou desconectado). Recomenda-se a troca do sensor.`, 'danger');
-                    }
                     return;
                 }
-                faultNotified.delete(id);
                 el.classList.remove('sensor-fault');
                 const v = Number(rawV);
                 el.textContent = Number.isFinite(v) ? v.toFixed(2) + ' °C' : '—';
